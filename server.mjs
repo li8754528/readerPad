@@ -224,7 +224,7 @@ async function readBody(req) {
 const configInit = await readConfig();
 const DB_PATH = path.resolve(__dirname, process.env.READERPAD_DB || configInit.dbPath || 'data/readerpad.db');
 const store = new ReaderPadStore(DB_PATH, __dirname);
-const PORT = Number(process.env.PORT || configInit.port || 8787);
+const PORT = Number(process.env.PORT || configInit.port || 8788);
 
 async function buildEdition(force = false) {
   const config = await readConfig();
@@ -252,7 +252,7 @@ async function buildEdition(force = false) {
       hostId: config.hostId || os.hostname(),
       hostLabel: config.hostLabel || os.hostname(),
       lanIps: getLocalLanIps(),
-      port: config.port || 8787,
+      port: config.port || 8788,
       hosts: config.hosts || [],
       uptimeMin,
       refreshIntervalMinutes: Number(config.refreshIntervalMinutes || 5),

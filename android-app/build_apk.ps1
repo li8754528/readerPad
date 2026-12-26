@@ -73,7 +73,7 @@ foreach ($h in $cfg.hosts) {
   }
 }
 if ($hostUrls.Count -eq 0) {
-  $hostUrls = @("http://home.local:8787", "http://127.0.0.1:8787")
+  $hostUrls = @("http://home.local:8788", "http://127.0.0.1:8788")
 }
 $javaArrayItems = ($hostUrls | ForEach-Object { "        `"$_`"" }) -join ",`n"
 $buildHostsJava = @"

@@ -1,7 +1,8 @@
 ﻿param(
   [switch]$NoBrowser,
   [switch]$UseReverse,
-  [switch]$EnsureFirewall
+  [switch]$EnsureFirewall,
+  [switch]$StayAwakeWhileCharging
 )
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -12,7 +13,7 @@ if (-not (Test-Path $cfgPath)) {
 }
 
 $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$port = if ($cfg.port) { $cfg.port } else { 8787 }
+$port = if ($cfg.port) { $cfg.port } else { 8788 }
 
 # 可选：开放入站端口以允许同一 Wi-Fi / 局域网内的墨水屏直连
 if ($EnsureFirewall) {
@@ -50,6 +51,10 @@ if ($cfg.adb -and $cfg.adb.wifiIp) {
   if ($adb) {
     & (Join-Path $PSScriptRoot 'wireless_adb.ps1')
     $wifiTarget = "$($cfg.adb.wifiIp):$($cfg.adb.wifiPort)"
+    if ($StayAwakeWhileCharging) {
+      & $adb -s $wifiTarget shell settings put global stay_on_while_plugged_in 7 2>$null | Out-Null
+      Write-Host "[OK] 已开启设备系统级充电常亮 (stay_on_while_plugged_in=7)"
+    }
     & $adb -s $wifiTarget reverse "tcp:$port" "tcp:$port" 2>$null | Out-Null
     $targetUrl = if ($UseReverse -or -not $lanHost) { "http://127.0.0.1:$port/" } else { $lanHost }
     if (-not $NoBrowser) {

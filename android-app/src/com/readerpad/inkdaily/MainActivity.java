@@ -2,19 +2,24 @@ package com.readerpad.inkdaily;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -54,9 +59,11 @@ public class MainActivity extends Activity {
     private ExecutorService probeExecutor;
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
+    private BroadcastReceiver batteryReceiver;
 
     private volatile boolean showingOffline = false;
     private volatile boolean probing = false;
+    private volatile boolean isCharging = false;
     private volatile String activeHostUrl = "";
     private volatile String lastProbeLogsJson = "[]";
     private volatile String lastErrorMessage = "";
@@ -118,8 +125,49 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         applyImmersiveMode();
+        registerBatteryReceiver();
         registerNetworkCallback();
         probeAndLoad(false);
+    }
+
+    private void registerBatteryReceiver() {
+        batteryReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                updateChargingWakeLock(intent);
+            }
+        };
+        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        Intent sticky = registerReceiver(batteryReceiver, filter);
+        updateChargingWakeLock(sticky);
+    }
+
+    private void updateChargingWakeLock(Intent batteryIntent) {
+        if (batteryIntent == null) return;
+        int plugged = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+        int status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        boolean chargingNow = (plugged != 0)
+                || (status == BatteryManager.BATTERY_STATUS_CHARGING)
+                || (status == BatteryManager.BATTERY_STATUS_FULL && plugged != 0);
+        isCharging = chargingNow;
+
+        runOnUiThread(() -> {
+            if (chargingNow) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    setShowWhenLocked(true);
+                } else {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+                }
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    setShowWhenLocked(false);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+                }
+            }
+        });
     }
 
     private void registerNetworkCallback() {
@@ -151,6 +199,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         applyImmersiveMode();
+        Intent sticky = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        updateChargingWakeLock(sticky);
         if (showingOffline && !probing) {
             probeAndLoad(true);
         } else if (!showingOffline && webView != null) {
@@ -371,6 +421,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (batteryReceiver != null) {
+            try {
+                unregisterReceiver(batteryReceiver);
+            } catch (Exception ignored) {
+            }
+        }
         if (connectivityManager != null && networkCallback != null) {
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback);
@@ -432,6 +488,11 @@ public class MainActivity extends Activity {
                     probeAndLoad(true);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public boolean isCharging() {
+            return isCharging;
         }
 
         @JavascriptInterface

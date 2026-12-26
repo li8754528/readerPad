@@ -15,8 +15,9 @@
   - 后端（Node.js 22 内置 `node:sqlite`）与脚本 CLI（Python 3 内置 `sqlite3`）共用 `data/readerpad.db`（WAL 模式 + `busy_timeout=5000`）。
   - **今日日程**（`schedule_items`）：支持区分 `AI` 规划与外部个人日程来源，支持按 `source_ref` 幂等 upsert。
   - **TOP 待办与在办任务**（`todos` / `agent_tasks`）：电磁笔勾选待办实时写回 SQLite，并通过 `user_changed_at` / `agent_ack_at` 轻量回执位供 AI 伙伴脚本精准消费。
-- **公司 / 家里双 Wi-Fi 无感切换**：
+- **公司 / 家里双 Wi-Fi 无感切换 & 充电常亮**：
   - 前端与 Android 独立全屏 App 均支持**并行探测**多台局域网主机（公司 Wi-Fi / 家里 Wi-Fi / mDNS `.local` / 本地隧道），并在切换 Wi-Fi 时由 Android `NetworkCallback` 自动重探与同步。
+  - Android App 监听充电状态（AC / USB / 无线充电），**充电中自动保持屏幕常亮不休眠、不锁屏**，拔电后自动恢复省电休眠。
 - **隐私与代码分离**：
   - 所有个人配置（`config.json`）、数据库（`data/*.db`）、个人数据快照、签名密钥（`*.jks`）与编译产物（`*.apk`）均已加入 `.gitignore`，公开仓库仅保留代码与脱敏模板。
 
@@ -35,16 +36,16 @@ cp config.example.json config.json
 # 初始化 SQLite 数据库
 python3 scripts/db.py init
 
-# 启动服务（默认监听 0.0.0.0:8787）
+# 启动服务（默认监听 0.0.0.0:8788）
 node server.mjs
 ```
 
-- **Windows**：也可运行 `powershell -ExecutionPolicy Bypass -File .\scripts\start_dashboard.ps1 -EnsureFirewall`（`-EnsureFirewall` 会自动放行入站 TCP 8787，确保同 Wi-Fi 下的墨水屏直接访问）。
+- **Windows**：也可运行 `powershell -ExecutionPolicy Bypass -File .\scripts\start_dashboard.ps1 -EnsureFirewall`（`-EnsureFirewall` 会自动放行入站 TCP 8788，确保同 Wi-Fi 下的墨水屏直接访问；加 `-StayAwakeWhileCharging` 可同步写入 Android 系统级充电常亮）。
 - **macOS / Linux**：也可运行 `bash ./scripts/start_server.sh`。
 
 ### 2. 公司与家里双 Wi-Fi 使用
 
-1. 在公司电脑与家里电脑分别部署本仓库并创建各自的 `config.json`（填入两台电脑的局域网 IP / mDNS 主机名，例如 `http://192.168.1.100:8787` 与 `http://home.local:8787`）。
+1. 在公司电脑与家里电脑分别部署本仓库并创建各自的 `config.json`（填入两台电脑的局域网 IP / mDNS 主机名，例如 `http://192.168.1.100:8788` 与 `http://home.local:8788`）。
 2. 在墨水屏端（独立 App 或浏览器）打开右下角 **「主机/周期」**，填入公司与家里主机地址并选择同步周期（5 分钟 / 10 分钟）。
 3. 携带墨水屏在公司与家里之间切换 Wi-Fi 时，App 会自动并行探测可达主机并同步离线期间产生的阅读反馈与待办勾选。
 

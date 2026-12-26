@@ -107,10 +107,10 @@
     <p id="status-msg">暂未连上看板主机，请确认公司或家里电脑已启动 <code>node server.mjs</code> 且与墨水屏处于同一 Wi-Fi。</p>
 
     <label class="field-label" for="office-input">公司 Wi-Fi 主机地址：</label>
-    <input id="office-input" type="text" placeholder="http://192.168.1.100:8787" value="" />
+    <input id="office-input" type="text" placeholder="http://192.168.1.100:8788" value="" />
 
     <label class="field-label" for="home-input">家里 Wi-Fi 主机地址：</label>
-    <input id="home-input" type="text" placeholder="http://192.168.1.200:8787" value="" />
+    <input id="home-input" type="text" placeholder="http://192.168.1.200:8788" value="" />
 
     <div class="actions">
       <button id="btn-save" class="primary" type="button">保存并并行探测</button>
@@ -139,7 +139,7 @@
       var officeVal = document.getElementById('office-input').value.trim();
       var homeVal = document.getElementById('home-input').value.trim();
       if (!officeVal && !homeVal) {
-        document.getElementById('probe-logs').textContent = '请至少填写一个完整主机地址（http://IP:8787）';
+        document.getElementById('probe-logs').textContent = '请至少填写一个完整主机地址（http://IP:8788）';
         return;
       }
       document.getElementById('probe-logs').textContent = '正在保存并并行探测主机...';

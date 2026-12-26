@@ -15,7 +15,7 @@ const DEFAULT_HOSTS = [
   { id: 'current', label: '当前来源', url: window.location.origin },
   { id: 'office', label: '公司 Wi-Fi', url: '' },
   { id: 'home', label: '家里 Wi-Fi', url: '' },
-  { id: 'adb-local', label: '本地隧道', url: 'http://127.0.0.1:8787' }
+  { id: 'adb-local', label: '本地隧道', url: 'http://127.0.0.1:8788' }
 ];
 
 const RATING_META = {
