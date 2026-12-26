@@ -1,0 +1,42 @@
+{
+  "hostId": "office",
+  "hostLabel": "公司 · Office",
+  "port": 8787,
+  "dbPath": "data/readerpad.db",
+  "city": {
+    "name": "上海",
+    "cityCode": "101020100",
+    "latitude": 31.2304,
+    "longitude": 121.4737,
+    "timezone": "Asia/Shanghai"
+  },
+  "hosts": [
+    {
+      "id": "office",
+      "label": "公司 Wi-Fi",
+      "url": "http://192.168.1.100:8787"
+    },
+    {
+      "id": "home",
+      "label": "家里 Wi-Fi",
+      "url": "http://192.168.1.200:8787"
+    },
+    {
+      "id": "home-mdns",
+      "label": "家里 mDNS",
+      "url": "http://home.local:8787"
+    },
+    {
+      "id": "adb-local",
+      "label": "本地隧道",
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "adb": {
+    "usbSerial": "",
+    "wifiIp": "",
+    "wifiPort": 5555,
+    "adbPath": "adb"
+  },
+  "refreshIntervalMinutes": 5
+}

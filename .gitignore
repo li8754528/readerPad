@@ -1,0 +1,29 @@
+# Local & private configuration (contains LAN IPs, hostnames, device serials)
+config.json
+config.local.json
+
+# Private SQLite database & personal data (schedules, todos, tasks, reading feedback)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/dashboard.json
+data/local_*.json
+data/sync_*.json
+data/backups/
+
+# Android build outputs, signing keys & compiled APKs
+android-app/build/
+android-app/*.jks
+android-app/*.keystore
+android-app/local.hosts.json
+*.apk
+*.apk.idsig
+
+# Runtime / OS / IDE artifacts
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+tmp/

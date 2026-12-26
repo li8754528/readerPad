@@ -1,0 +1,16 @@
+{
+  "name": "readerpad",
+  "version": "2.0.0",
+  "description": "墨纸日报 · ReaderPad Gazette — E-Ink newspaper-style AI learning & personal cockpit with SQLite sync and agent workflows",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "db:init": "python scripts/db.py init",
+    "db:summary": "python scripts/db.py feedback-summary --json"
+  }
+}

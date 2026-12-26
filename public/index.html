@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>墨纸日报 · ReaderPad</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 反白清残影层 -->
+  <div id="ghost-flash" class="ghost-flash hidden" aria-hidden="true"></div>
+
+  <!-- 主报刊版面：精确适配 3:4 墨水屏单屏无滚动 -->
+  <main id="front-page" class="newspaper">
+    <!-- 顶部元数据细栏 -->
+    <div class="meta-bar">
+      <div class="meta-left">
+        <span id="edition-no">第 002 期</span>
+        <span class="sep">·</span>
+        <span id="date-text">----年--月--日</span>
+        <span id="weekday-text">---</span>
+        <span class="sep">·</span>
+        <span id="reading-progress-meta">未读 --</span>
+      </div>
+      <div class="meta-right">
+        <span id="host-badge" class="host-badge">连接中...</span>
+        <span id="pending-sync-badge" class="pending-badge hidden">待同步 0</span>
+        <span class="sep">|</span>
+        <span id="sync-time">同步 --:-- · 5m</span>
+      </div>
+    </div>
+
+    <!-- 报头 Masthead -->
+    <header class="masthead">
+      <div class="masthead-title">
+        <h1 id="paper-name">墨纸日报</h1>
+        <div id="paper-subtitle" class="masthead-sub">READERPAD GAZETTE · AI 学习与个人副屏</div>
+      </div>
+
+      <section class="weather-box" aria-label="天气">
+        <div id="weather-icon" class="weather-icon"></div>
+        <div class="weather-main">
+          <div class="weather-top">
+            <span id="weather-temp" class="weather-temp">--°</span>
+            <span id="weather-cond" class="weather-cond">--</span>
+          </div>
+          <div id="weather-meta" class="weather-meta">-- · 湿度 --% · 风 --</div>
+        </div>
+      </section>
+    </header>
+
+    <!-- 中部双栏核心区 -->
+    <section class="broadsheet-body">
+      <!-- 左主栏：AI 学习科普文章 + 阅读状态与自进化反馈 -->
+      <article class="col-main">
+        <div class="section-header">
+          <div class="section-kicker">
+            <span class="badge-solid">今日 AI 科普</span>
+            <span id="art-category" class="kicker-tag">AI 核心原理</span>
+            <span id="art-readtime" class="kicker-muted">4 分钟精读</span>
+            <span id="art-status-badge" class="read-badge unread">○ 未读</span>
+          </div>
+          <div class="article-switcher">
+            <button id="btn-prev-art" class="btn-mini" type="button">◀ 上一篇</button>
+            <span id="art-index" class="art-index">1/5</span>
+            <button id="btn-next-art" class="btn-mini" type="button">下一篇 ▶</button>
+          </div>
+        </div>
+
+        <h2 id="art-title" class="headline">加载中...</h2>
+        <p id="art-subtitle" class="subheadline"></p>
+        <p id="art-lead" class="lead-text"></p>
+
+        <div class="keypoints-block">
+          <div class="block-label">核心要点 · KEY TAKEAWAYS</div>
+          <ol id="art-keypoints" class="keypoints-list"></ol>
+        </div>
+
+        <div class="diagram-box">
+          <div id="art-diagram-title" class="diagram-title">原理示意图</div>
+          <pre id="art-diagram" class="diagram-pre"></pre>
+        </div>
+
+        <!-- 文章阅读反馈栏（电磁笔一键点选，离线暂存、联网自动同步自进化） -->
+        <div class="feedback-bar" aria-label="阅读反馈">
+          <span class="fb-label">读后反馈：</span>
+          <div id="front-feedback-btns" class="fb-btn-group">
+            <button type="button" class="fb-btn" data-status="unread" data-rating="">未读</button>
+            <button type="button" class="fb-btn" data-status="read" data-rating="deep">★ 精读</button>
+            <button type="button" class="fb-btn" data-status="read" data-rating="good">✓ 不错</button>
+            <button type="button" class="fb-btn" data-status="read" data-rating="too_hard">? 未懂太难</button>
+            <button type="button" class="fb-btn" data-status="read" data-rating="too_easy">↑ 太浅</button>
+            <button type="button" class="fb-btn" data-status="read" data-rating="bad">✕ 不好</button>
+          </div>
+        </div>
+
+        <div class="main-footer">
+          <button id="btn-read-full" class="btn-primary" type="button">展开翻页精读全文 →</button>
+          <div class="more-articles">
+            <span class="more-label">文章目录：</span>
+            <div id="more-list" class="more-links"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 右副栏：个人驾驶舱（今日日程 + TOP 待办 + 伙伴在办任务） -->
+      <aside class="col-side">
+        <!-- 1. 今日日程（统一交由伙伴 Lee：AI 规划 + Lee 信息） -->
+        <section class="side-card side-card-schedule">
+          <div class="side-header">
+            <span class="side-title">今日日程</span>
+            <span class="side-en">LEE · AI 规划</span>
+          </div>
+          <ul id="schedule-list" class="schedule-list"></ul>
+        </section>
+
+        <!-- 2. Top 待办（交由伙伴白阁老处理，电磁笔直接点选回写 SQLite） -->
+        <section class="side-card side-card-todos">
+          <div class="side-header">
+            <span class="side-title">TOP 待办 · 白阁老</span>
+            <span id="todo-progress" class="side-en">0/0</span>
+          </div>
+          <ul id="todo-list" class="todo-list"></ul>
+        </section>
+
+        <!-- 3. 白阁老正在进行的任务 -->
+        <section class="side-card side-card-last">
+          <div class="side-header">
+            <span class="side-title">白阁老在办任务</span>
+            <span id="uptime-label" class="side-en">ACTIVE</span>
+          </div>
+          <ul id="ai-task-list" class="ai-task-list"></ul>
+        </section>
+      </aside>
+    </section>
+
+    <!-- 底栏：每日一句 + 黑白版画插图 + 墨水屏控制栏 -->
+    <footer class="bottom-strip">
+      <div class="editorial-art-quote">
+        <div id="daily-art" class="daily-art" aria-hidden="true"></div>
+        <div class="quote-box">
+          <div class="quote-kicker">
+            <span>每日一签 · DAILY INK</span>
+            <button id="btn-next-quote" class="btn-text" type="button">换一签 ↻</button>
+          </div>
+          <blockquote id="quote-text" class="quote-text"></blockquote>
+          <div id="quote-author" class="quote-author"></div>
+        </div>
+      </div>
+
+      <div class="eink-toolbar">
+        <button id="btn-refresh" class="tool-btn" type="button">同步</button>
+        <button id="btn-clean" class="tool-btn" type="button">清残影</button>
+        <button id="btn-fullscreen" class="tool-btn" type="button">全屏</button>
+        <button id="btn-hosts" class="tool-btn" type="button">主机/周期</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 翻页式全文阅读弹层（无滚动，末页内置读完评价与自进化反馈） -->
+  <section id="reader-overlay" class="overlay hidden" aria-label="全文精读">
+    <div class="reader-shell">
+      <div class="reader-top">
+        <div class="reader-top-left">
+          <span id="reader-cat" class="badge-solid">AI 科普</span>
+          <span id="reader-title-mini" class="reader-title-mini"></span>
+          <span id="reader-status-mini" class="read-badge unread">○ 未读</span>
+        </div>
+        <button id="btn-close-reader" class="btn-mini" type="button">✕ 返回头版</button>
+      </div>
+
+      <div id="reader-page-body" class="reader-page-body"></div>
+
+      <div class="reader-bottom">
+        <button id="btn-page-prev" class="tool-btn" type="button">◀ 上一页</button>
+        <span id="reader-page-indicator" class="page-indicator">第 1 / 1 页</span>
+        <div class="reader-bottom-right">
+          <button id="btn-reader-clean" class="tool-btn" type="button">清残影</button>
+          <button id="btn-page-next" class="tool-btn tool-btn-solid" type="button">下一页 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 多主机与自动同步配置弹层（公司 / 家里 Wi-Fi 自动切换 + 5/10 分钟定时同步） -->
+  <section id="hosts-overlay" class="overlay hidden" aria-label="多主机与同步配置">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>双端 Wi-Fi 主机发现 & 定时同步</h3>
+        <button id="btn-close-hosts" class="btn-mini" type="button">✕ 关闭</button>
+      </div>
+      <p class="modal-desc">
+        联网时自动并行探测公司 / 家里主机，优先连上在线主机并自动回补离线期间的阅读反馈与待办勾选：
+      </p>
+      <div id="hosts-list" class="hosts-list"></div>
+      <div class="host-form">
+        <label class="form-row">
+          <span>公司 Wi-Fi 主机地址：</span>
+          <input id="input-office-url" type="text" placeholder="例如 http://192.168.1.100:8787" />
+        </label>
+        <label class="form-row">
+          <span>家里 Wi-Fi 主机地址：</span>
+          <input id="input-home-url" type="text" placeholder="例如 http://192.168.1.200:8787" />
+        </label>
+        <div class="form-row">
+          <span>联网自动同步周期：</span>
+          <div class="interval-group">
+            <button type="button" class="interval-btn" data-min="5">每 5 分钟</button>
+            <button type="button" class="interval-btn" data-min="10">每 10 分钟</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-save-hosts" class="btn-primary" type="button">保存并立即同步</button>
+          <button id="btn-probe-hosts" class="tool-btn" type="button">并行探测</button>
+        </div>
+      </div>
+      <div id="host-probe-log" class="probe-log"></div>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>

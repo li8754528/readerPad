@@ -1,0 +1,122 @@
+{
+  "paperName": "墨纸日报",
+  "paperSubtitle": "READERPAD GAZETTE · AI 学习与个人副屏",
+  "editionNo": 2,
+  "schedule": [
+    {
+      "id": "demo-sch-1",
+      "time": "09:30",
+      "end_time": "10:00",
+      "title": "晨间规划 · 核对今日核心目标",
+      "tag": "计划",
+      "source": "ai",
+      "priority": 10
+    },
+    {
+      "id": "demo-sch-2",
+      "time": "14:00",
+      "end_time": "16:30",
+      "title": "深度专注时段 · 无打扰开发与思考",
+      "tag": "专注",
+      "source": "ai",
+      "priority": 20
+    },
+    {
+      "id": "demo-sch-3",
+      "time": "17:30",
+      "end_time": "18:00",
+      "title": "晚间复盘 · 整理 AI 伙伴协作产出",
+      "tag": "复盘",
+      "source": "lee",
+      "priority": 30
+    },
+    {
+      "id": "demo-sch-4",
+      "time": "21:30",
+      "end_time": "22:00",
+      "title": "墨水屏慢读 · 精读一篇 AI 科普并打分反馈",
+      "tag": "阅读",
+      "source": "ai",
+      "priority": 40
+    }
+  ],
+  "todos": [
+    {
+      "id": "demo-todo-1",
+      "text": "配置公司与家里 Wi-Fi 主机地址实现无感双端切换",
+      "priority": "P0",
+      "done": false,
+      "status": "TODO",
+      "owner": "Agent",
+      "project": "readerPad"
+    },
+    {
+      "id": "demo-todo-2",
+      "text": "阅读今日 AI 科普文章并点选阅读反馈（精读/太难/不好）",
+      "priority": "P1",
+      "done": false,
+      "status": "TODO",
+      "owner": "User",
+      "project": "readerPad"
+    },
+    {
+      "id": "demo-todo-3",
+      "text": "通过 scripts/db.py 接入日程规划与待办伙伴自动化脚本",
+      "priority": "P1",
+      "done": false,
+      "status": "TODO",
+      "owner": "Agent",
+      "project": "readerPad"
+    }
+  ],
+  "agentTasks": [
+    {
+      "id": "demo-task-1",
+      "agent_name": "Agent",
+      "title": "ReaderPad 本地看板服务",
+      "status": "RUNNING",
+      "stage": "在线就绪",
+      "assignee": "Server",
+      "project": "readerPad",
+      "detail": "SQLite WAL 与 5 分钟自动同步运行中",
+      "priority": 10
+    },
+    {
+      "id": "demo-task-2",
+      "agent_name": "Agent",
+      "title": "AI 科普自进化引擎",
+      "status": "READY",
+      "stage": "等待反馈",
+      "assignee": "Reader",
+      "project": "readerPad",
+      "detail": "根据精读/未理解反馈自动调整后续难度",
+      "priority": 20
+    }
+  ],
+  "quotes": [
+    {
+      "id": "q-1",
+      "text": "快思考交给算力，慢思考留给纸面。",
+      "author": "墨纸日报 · 创刊注",
+      "art": "constellation"
+    },
+    {
+      "id": "q-2",
+      "text": "工具的价值不在于让你更忙，而在于把注意力还给真正重要的问题。",
+      "author": "极简工作流备忘",
+      "art": "mountain"
+    },
+    {
+      "id": "q-3",
+      "text": "理解一项技术最好的方式，不是背诵术语，而是看清它解决了什么约束。",
+      "author": "AI 学习笔记",
+      "art": "geometry"
+    },
+    {
+      "id": "q-4",
+      "text": "在高频信息流之外，保留一块不发光的安静角落。",
+      "author": "慢阅读札记",
+      "art": "desk"
+    }
+  ]
+}
