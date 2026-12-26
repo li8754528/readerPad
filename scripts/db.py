@@ -470,7 +470,7 @@ def cmd_task_delete(conn, args):
 
 def cmd_article_upsert(conn, args):
     now = now_iso()
-    with open(args.file, "r", encoding="utf-8") as f:
+    with open(args.file, "r", encoding="utf-8-sig") as f:
         data = json.load(f)
     items = data if isinstance(data, list) else [data]
     saved = []
@@ -604,7 +604,7 @@ def cmd_export(conn, args):
 
 
 def cmd_import(conn, args):
-    with open(args.file, "r", encoding="utf-8") as f:
+    with open(args.file, "r", encoding="utf-8-sig") as f:
         snap = json.load(f)
     table_pk = {
         "schedule_items": "id",
